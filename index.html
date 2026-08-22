@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Charged Particle - Helical Motion</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#07111f;
+    color:#edf5ff;
+}
+
+.app{
+    max-width:1180px;
+    margin:auto;
+    padding:18px;
+}
+
+h1{
+    margin:0;
+    font-size:28px;
+}
+
+.subtitle{
+    color:#9db0c7;
+    margin:7px 0 18px;
+}
+
+.layout{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:16px;
+}
+
+.card{
+    background:#101d30;
+    border:1px solid #263b55;
+    border-radius:16px;
+    padding:16px;
+}
+
+h2{
+    margin:0 0 15px;
+    font-size:19px;
+}
+
+/* CONTROLS */
+
+.control{
+    margin:14px 0;
+}
+
+.control label{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+input[type="number"]{
+    width:95px;
+    padding:7px;
+    border-radius:7px;
+    border:1px solid #3a5675;
+    background:#07111f;
+    color:white;
+}
+
+input[type="range"]{
+    width:100%;
+    accent-color:#22d3ee;
+}
+
+/* BUTTONS */
+
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:17px;
+}
+
+button{
+    border:0;
+    border-radius:8px;
+    padding:10px 14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.start{
+    background:#34d399;
+    color:#03271b;
+}
+
+.pause{
+    background:#fbbf24;
+    color:#352400;
+}
+
+.reset{
+    background:#475569;
+    color:white;
+}
+
+/* CANVAS */
+
+canvas{
+    width:100%;
+    height:auto;
+    display:block;
+    background:#050e1a;
+    border-radius:11px;
+}
+
+/* VALUES */
+
+.metrics{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:10px;
+}
+
+.metric{
+    background:#091625;
+    border:1px solid #263b55;
+    border-radius:9px;
+    padding:10px;
+}
+
+.metric small{
+    display:block;
+    color:#9db0c7;
+    margin-bottom:5px;
+}
+
+.metric b{
+    font-size:16px;
+}
+
+.info{
+    margin-top:12px;
+    padding:11px;
+    background:#091625;
+    border:1px solid #263b55;
+    border-radius:10px;
+    line-height:1.6;
+    color:#d4e8ff;
+}
+
+.status{
+    margin-top:9px;
+    color:#9db0c7;
+    font-size:13px;
+}
+
+@media(max-width:850px){
+
+    .layout{
+        grid-template-columns:1fr;
+    }
+
+    .metrics{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+<h1>Helical Motion of a Charged Particle</h1>
+
+<div class="subtitle">
+Interactive simulation of a charged particle moving in a uniform magnetic field
+</div>
+
+
+<div class="layout">
+
+
+<!-- ================= PARAMETERS ================= -->
+
+<div class="card">
+
+<h2>Particle & Field Parameters</h2>
+
+
+<!-- CHARGE -->
+
+<div class="control">
+
+<label>
+Charge q (C)
+
+<input
+id="qNumber"
+type="number"
+value="1.602e-19"
+step="1e-20">
+</label>
+
+<input
+id="q"
+type="range"
+min="-5"
+max="5"
+step="0.01"
+value="1">
+
+</div>
+
+
+<!-- MASS -->
+
+<div class="control">
+
+<label>
+Mass m (kg)
+
+<input
+id="massNumber"
+type="number"
+value="1.673e-27"
+step="1e-29">
+</label>
+
+<input
+id="mass"
+type="range"
+min="0.1"
+max="5"
+step="0.01"
+value="1">
+
+</div>
+
+
+<!-- MAGNETIC FIELD -->
+
+<div class="control">
+
+<label>
+Magnetic Field B (T)
+
+<input
+id="bNumber"
+type="number"
+value="0.5"
+min="0.0001"
+step="0.1">
+</label>
+
+<input
+id="B"
+type="range"
+min="0.001"
+max="5"
+step="0.001"
+value="0.5">
+
+</div>
+
+
+<!-- SPEED -->
+
+<div class="control">
+
+<label>
+Initial Speed v (m/s)
+
+<input
+id="vNumber"
+type="number"
+value="1e6"
+min="1"
+step="1e5">
+</label>
+
+<input
+id="velocity"
+type="range"
+min="1e4"
+max="5e6"
+step="1e4"
+value="1e6">
+
+</div>
+
+
+<!-- ANGLE -->
+
+<div class="control">
+
+<label>
+Angle θ (degrees)
+
+<input
+id="angleNumber"
+type="number"
+value="45"
+min="0"
+max="180"
+step="1">
+</label>
+
+<input
+id="angle"
+type="range"
+min="0"
+max="180"
+step="1"
+value="45">
+
+</div>
+
+
+<!-- ANIMATION SCALE -->
+
+<div class="control">
+
+<label>
+Animation Speed
+
+<input
+id="speedNumber"
+type="number"
+value="1"
+min="0.1"
+max="5"
+step="0.1">
+</label>
+
+<input
+id="animationSpeed"
+type="range"
+min="0.1"
+max="5"
+step="0.1"
+value="1">
+
+</div>
+
+
+<div class="buttons">
+
+<button
+class="start"
+id="startButton">
+▶ START
+</button>
+
+<button
+class="pause"
+id="pauseButton">
+Ⅱ PAUSE
+</button>
+
+<button
+class="reset"
+id="resetButton">
+↺ RESET
+</button>
+
+</div>
+
+
+<div class="info">
+
+<b>Physics Equations</b>
+
+<br>
+
+v⊥ = v sinθ
+
+<br>
+
+v∥ = v cosθ
+
+<br>
+
+r = mv⊥ / |q|B
+
+<br>
+
+T = 2πm / |q|B
+
+<br>
+
+Pitch = v∥T
+
+<br>
+
+F = |q|v⊥B
+
+</div>
+
+
+<div
+class="status"
+id="status">
+
+Ready — change parameters and press START.
+
+</div>
+
+</div>
+
+
+
+<!-- ================= SIMULATION ================= -->
+
+<div class="card">
+
+<canvas
+id="simulation"
+width="820"
+height="500">
+</canvas>
+
+
+<div class="metrics">
+
+<div class="metric">
+
+<small>
+Radius r
+</small>
+
+<b id="radiusValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+Pitch p
+</small>
+
+<b id="pitchValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+Period T
+</small>
+
+<b id="periodValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+Magnetic Force F
+</small>
+
+<b id="forceValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+v⊥
+</small>
+
+<b id="vPerpValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+v∥
+</small>
+
+<b id="vParallelValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+Cyclotron ω
+</small>
+
+<b id="omegaValue">
+—
+</b>
+
+</div>
+
+
+<div class="metric">
+
+<small>
+θ
+</small>
+
+<b id="angleValue">
+—
+</b>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const canvas =
+document.getElementById("simulation");
+
+const ctx =
+canvas.getContext("2d");
+
+
+/* =====================================================
+   CONTROLS
+===================================================== */
+
+const qNumber =
+document.getElementById("qNumber");
+
+const q =
+document.getElementById("q");
+
+const massNumber =
+document.getElementById("massNumber");
+
+const mass =
+document.getElementById("mass");
+
+const bNumber =
+document.getElementById("bNumber");
+
+const B =
+document.getElementById("B");
+
+const vNumber =
+document.getElementById("vNumber");
+
+const velocity =
+document.getElementById("velocity");
+
+const angleNumber =
+document.getElementById("angleNumber");
+
+const angle =
+document.getElementById("angle");
+
+const speedNumber =
+document.getElementById("speedNumber");
+
+const animationSpeed =
+document.getElementById("animationSpeed");
+
+
+/* =====================================================
+   CONNECT SLIDERS AND NUMBER INPUTS
+===================================================== */
+
+function connect(numberInput,slider){
+
+    numberInput.addEventListener(
+        "input",
+        function(){
+
+            slider.value =
+            numberInput.value;
+
+            if(!running){
+                draw();
+                updateValues();
+            }
+
+        }
+    );
+
+
+    slider.addEventListener(
+        "input",
+        function(){
+
+            numberInput.value =
+            slider.value;
+
+            if(!running){
+                draw();
+                updateValues();
+            }
+
+        }
+    );
+
+}
+
+
+connect(qNumber,q);
+
+connect(massNumber,mass);
+
+connect(bNumber,B);
+
+connect(vNumber,velocity);
+
+connect(angleNumber,angle);
+
+connect(speedNumber,animationSpeed);
+
+
+/* =====================================================
+   PHYSICS
+===================================================== */
+
+function getPhysics(){
+
+    const charge =
+    Number(qNumber.value);
+
+    const m =
+    Number(massNumber.value);
+
+    const magneticField =
+    Number(bNumber.value);
+
+    const v =
+    Number(vNumber.value);
+
+    const theta =
+    Number(angleNumber.value)
+    * Math.PI / 180;
+
+
+    const absQ =
+    Math.abs(charge);
+
+
+    /*
+       Velocity components
+    */
+
+    const vPerp =
+    v * Math.sin(theta);
+
+    const vParallel =
+    v * Math.cos(theta);
+
+
+    /*
+       Cyclotron angular frequency
+
+       ωc = |q|B/m
+    */
+
+    const omega =
+    absQ > 0
+    ? absQ * magneticField / m
+    : 0;
+
+
+    /*
+       Period
+
+       T = 2πm/|q|B
+    */
+
+    const period =
+    omega > 0
+    ? 2 * Math.PI / omega
+    : Infinity;
+
+
+    /*
+       Radius
+
+       r = mv⊥/|q|B
+    */
+
+    const radius =
+    absQ > 0 && magneticField > 0
+    ? m * Math.abs(vPerp)
+      / (absQ * magneticField)
+    : Infinity;
+
+
+    /*
+       Pitch
+
+       p = v_parallel T
+    */
+
+    const pitch =
+    Number.isFinite(period)
+    ? Math.abs(vParallel) * period
+    : Infinity;
+
+
+    /*
+       Magnetic force
+
+       F = |q|v⊥B
+    */
+
+    const force =
+    absQ *
+    Math.abs(vPerp) *
+    magneticField;
+
+
+    return{
+
+        charge,
+        m,
+        magneticField,
+        v,
+        theta,
+
+        vPerp,
+        vParallel,
+
+        omega,
+        period,
+        radius,
+        pitch,
+        force
+
+    };
+
+}
+
+
+/* =====================================================
+   FORMAT NUMBERS
+===================================================== */
+
+function formatValue(value,unit){
+
+    if(!Number.isFinite(value)){
+        return "∞";
+    }
+
+    if(value === 0){
+        return "0 " + unit;
+    }
+
+    const exponent =
+    Math.floor(
+        Math.log10(
+            Math.abs(value)
+        )
+    );
+
+
+    if(
+        exponent >= 4 ||
+        exponent <= -3
+    ){
+
+        return (
+            value.toExponential(3)
+            + " "
+            + unit
+        );
+
+    }
+
+
+    return (
+        value.toFixed(3)
+        + " "
+        + unit
+    );
+
+}
+
+
+/* =====================================================
+   UPDATE NUMERICAL ANSWERS
+===================================================== */
+
+function updateValues(){
+
+    const p =
+    getPhysics();
+
+
+    document.getElementById(
+        "radiusValue"
+    ).textContent =
+    formatValue(
+        p.radius,
+        "m"
+    );
+
+
+    document.getElementById(
+        "pitchValue"
+    ).textContent =
+    formatValue(
+        p.pitch,
+        "m"
+    );
+
+
+    document.getElementById(
+        "periodValue"
+    ).textContent =
+    formatValue(
+        p.period,
+        "s"
+    );
+
+
+    document.getElementById(
+        "forceValue"
+    ).textContent =
+    formatValue(
+        p.force,
+        "N"
+    );
+
+
+    document.getElementById(
+        "vPerpValue"
+    ).textContent =
+    formatValue(
+        p.vPerp,
+        "m/s"
+    );
+
+
+    document.getElementById(
+        "vParallelValue"
+    ).textContent =
+    formatValue(
+        p.vParallel,
+        "m/s"
+    );
+
+
+    document.getElementById(
+        "omegaValue"
+    ).textContent =
+    formatValue(
+        p.omega,
+        "rad/s"
+    );
+
+
+    document.getElementById(
+        "angleValue"
+    ).textContent =
+    (
+        Number(
+            angleNumber.value
+        ).toFixed(1)
+        + "°"
+    );
+
+}
+
+
+/* =====================================================
+   ANIMATION STATE
+===================================================== */
+
+let running = false;
+
+let lastTime = 0;
+
+let simulationTime = 0;
+
+
+/* =====================================================
+   DRAW ARROW
+===================================================== */
+
+function drawArrow(
+    x1,
+    y1,
+    x2,
+    y2
+){
+
+    const a =
+    Math.atan2(
+        y2-y1,
+        x2-x1
+    );
+
+    const head = 9;
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x1,
+        y1
+    );
+
+    ctx.lineTo(
+        x2,
+        y2
+    );
+
+    ctx.stroke();
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x2,
+        y2
+    );
+
+    ctx.lineTo(
+        x2 -
+        head *
+        Math.cos(a-0.5),
+
+        y2 -
+        head *
+        Math.sin(a-0.5)
+    );
+
+    ctx.lineTo(
+        x2 -
+        head *
+        Math.cos(a+0.5),
+
+        y2 -
+        head *
+        Math.sin(a+0.5)
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+}
+
+
+/* =====================================================
+   DRAW SIMULATION
+===================================================== */
+
+function draw(){
+
+    const p =
+    getPhysics();
+
+
+    const W =
+    canvas.width;
+
+    const H =
+    canvas.height;
+
+
+    const cx =
+    W / 2;
+
+    const cy =
+    H / 2;
+
+
+    ctx.clearRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    ctx.fillStyle =
+    "#050e1a";
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    /* ============================================
+       MAGNETIC FIELD
+    ============================================ */
+
+    ctx.strokeStyle =
+    "#16445c";
+
+    ctx.fillStyle =
+    "#22d3ee";
+
+    ctx.lineWidth = 2;
+
+
+    for(
+        let x=30;
+        x<W;
+        x+=105
+    ){
+
+        drawArrow(
+            x,
+            H-50,
+            x+80,
+            H-125
+        );
+
+        drawArrow(
+            x+30,
+            H-220,
+            x+110,
+            H-295
+        );
+
+    }
+
+
+    ctx.fillStyle =
+    "#9fe9f7";
+
+    ctx.font =
+    "bold 16px Arial";
+
+    ctx.fillText(
+        "Uniform magnetic field B",
+        18,
+        27
+    );
+
+
+    /* ============================================
+       PARAMETER DEPENDENT DISPLAY SCALE
+
+       The actual physical values can be extremely
+       small/large, so we map them to visible pixels
+       while preserving their relationship.
+    ============================================ */
+
+    const radius =
+    Math.abs(p.radius);
+
+    const pitch =
+    Math.abs(p.pitch);
+
+
+    let radiusPixels;
+
+
+    if(
+        p.vPerp === 0 ||
+        !Number.isFinite(radius)
+    ){
+
+        radiusPixels = 0;
+
+    }
+    else{
+
+        radiusPixels =
+        20 +
+        85 *
+        (
+            radius /
+            (radius + 0.001)
+        );
+
+    }
+
+
+    let pitchPixels;
+
+
+    if(
+        p.vParallel === 0 ||
+        !Number.isFinite(pitch)
+    ){
+
+        pitchPixels = 0;
+
+    }
+    else{
+
+        pitchPixels =
+        30 +
+        145 *
+        (
+            pitch /
+            (
+                pitch +
+                radius +
+                0.000001
+            )
+        );
+
+    }
+
+
+    /*
+       Number of visible turns.
+    */
+
+    const turns = 3;
+
+
+    /* ============================================
+       SPECIAL CASE 1
+
+       θ = 0°
+       Pure parallel motion.
+    ============================================ */
+
+    if(
+        Math.abs(p.vPerp) <
+        Math.abs(p.v)*0.000001
+    ){
+
+        ctx.strokeStyle =
+        "#a78bfa";
+
+        ctx.lineWidth = 4;
+
+        ctx.beginPath();
+
+        const direction =
+        p.vParallel >= 0
+        ? 1
+        : -1;
+
+
+        ctx.moveTo(
+            cx - 230*direction,
+            cy
+        );
+
+        ctx.lineTo(
+            cx + 230*direction,
+            cy
+        );
+
+        ctx.stroke();
+
+
+        ctx.fillStyle =
+        "#34d399";
+
+        const travel =
+        (
+            simulationTime *
+            55 *
+            Number(
+                animationSpeed.value
+            )
+        ) % 460;
+
+
+        const particleX =
+        cx - 230 + travel;
+
+
+        ctx.beginPath();
+
+        ctx.arc(
+            particleX,
+            cy,
+            9,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+
+        ctx.fillStyle =
+        "#c8d7e8";
+
+        ctx.font =
+        "14px Arial";
+
+        ctx.fillText(
+            "θ = 0°  →  Straight-line motion",
+            18,
+            H-20
+        );
+
+
+        return;
+
+    }
+
+
+    /* ============================================
+       SPECIAL CASE 2
+
+       θ = 90°
+       Pure circular motion.
+    ============================================ */
+
+    if(
+        Math.abs(
+            Math.abs(p.theta)
+            - Math.PI/2
+        ) < 0.0001
+    ){
+
+        const R =
+        Math.max(
+            radiusPixels,
+            45
+        );
+
+
+        ctx.strokeStyle =
+        "#475569";
+
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            cx,
+            cy,
+            R,
+            0,
+            Math.PI*2
+        );
+
+        ctx.stroke();
+
+
+        const direction =
+        p.charge >= 0
+        ? 1
+        : -1;
+
+
+        const phase =
+        simulationTime *
+        p.omega *
+        Number(
+            animationSpeed.value
+        ) *
+        direction;
+
+
+        const px =
+        cx +
+        R *
+        Math.cos(phase);
+
+
+        const py =
+        cy +
+        R *
+        Math.sin(phase);
+
+
+        ctx.fillStyle =
+        "#34d399";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            px,
+            py,
+            9,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+
+        ctx.fillStyle =
+        "#c8d7e8";
+
+        ctx.font =
+        "14px Arial";
+
+        ctx.fillText(
+            "θ = 90°  →  Circular motion",
+            18,
+            H-20
+        );
+
+
+        return;
+
+    }
+
+
+    /* ============================================
+       GENERAL CASE
+
+       0° < θ < 90°
+       TRUE HELICAL MOTION
+    ============================================ */
+
+    const direction =
+    p.charge >= 0
+    ? 1
+    : -1;
+
+
+    /*
+       Real angular frequency is:
+
+       ωc = |q|B/m
+
+       Animation uses it directly.
+    */
+
+    const phase =
+    simulationTime *
+    p.omega *
+    Number(
+        animationSpeed.value
+    ) *
+    direction;
+
+
+    const points = [];
+
+
+    for(
+        let i=0;
+        i<=500;
+        i++
+    ){
+
+        const u =
+        i/500;
+
+
+        const phi =
+        phase -
+        direction *
+        (
+            turns *
+            2 *
+            Math.PI *
+            u
+        );
+
+
+        /*
+           Helix axis movement.
+
+           Pitch is distance travelled
+           in one complete revolution.
+        */
+
+        const z =
+        (
+            u - 0.5
+        )
+        *
+        turns
+        *
+        pitchPixels;
+
+
+        /*
+           Oblique projection of z-axis.
+        */
+
+        const x =
+        cx +
+        radiusPixels *
+        Math.cos(phi)
+        +
+        z *
+        0.55;
+
+
+        const y =
+        cy +
+        radiusPixels *
+        Math.sin(phi)
+        -
+        z *
+        0.18;
+
+
+        points.push({
+            x,
+            y
+        });
+
+    }
+
+
+    /* ============================================
+       DRAW HELIX
+    ============================================ */
+
+    ctx.strokeStyle =
+    "#a78bfa";
+
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+
+    points.forEach(
+        (point,index)=>{
+
+            if(index===0){
+
+                ctx.moveTo(
+                    point.x,
+                    point.y
+                );
+
+            }
+            else{
+
+                ctx.lineTo(
+                    point.x,
+                    point.y
+                );
+
+            }
+
+        }
+    );
+
+
+    ctx.stroke();
+
+
+    /* ============================================
+       AXIS
+    ============================================ */
+
+    ctx.strokeStyle =
+    "#35506b";
+
+    ctx.lineWidth = 1.5;
+
+    ctx.setLineDash([
+        5,
+        6
+    ]);
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        cx-210,
+        cy+70
+    );
+
+    ctx.lineTo(
+        cx+210,
+        cy-70
+    );
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+
+    /* ============================================
+       PARTICLE
+    ============================================ */
+
+    const particleU =
+    0.65;
+
+
+    const particlePhase =
+    phase -
+    direction *
+    (
+        turns *
+        2 *
+        Math.PI *
+        particleU
+    );
+
+
+    const particleZ =
+    (
+        particleU - 0.5
+    )
+    *
+    turns
+    *
+    pitchPixels;
+
+
+    const px =
+    cx +
+    radiusPixels *
+    Math.cos(
+        particlePhase
+    )
+    +
+    particleZ *
+    0.55;
+
+
+    const py =
+    cy +
+    radiusPixels *
+    Math.sin(
+        particlePhase
+    )
+    -
+    particleZ *
+    0.18;
+
+
+    ctx.fillStyle =
+    "#34d399";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        px,
+        py,
+        9,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+
+    ctx.fillStyle =
+    "#d8ffea";
+
+    ctx.font =
+    "bold 14px Arial";
+
+    ctx.fillText(
+        p.charge >= 0
+        ? "q +"
+        : "q −",
+        px+12,
+        py-9
+    );
+
+
+    /* ============================================
+       VELOCITY VECTOR
+
+       v has perpendicular + parallel components.
+    ============================================ */
+
+    const tangentX =
+    -Math.sin(
+        particlePhase
+    );
+
+    const tangentY =
+    Math.cos(
+        particlePhase
+    );
+
+
+    const axisComponent =
+    p.vParallel /
+    Math.max(
+        Math.abs(p.v),
+        1
+    );
+
+
+    let vx =
+    tangentX;
+
+
+    let vy =
+    tangentY -
+    axisComponent *
+    0.18;
+
+
+    const length =
+    Math.sqrt(
+        vx*vx +
+        vy*vy
+    );
+
+
+    vx /= length;
+    vy /= length;
+
+
+    ctx.strokeStyle =
+    "#fbbf24";
+
+    ctx.fillStyle =
+    "#fbbf24";
+
+    ctx.lineWidth = 3;
+
+
+    drawArrow(
+        px,
+        py,
+        px + vx*60,
+        py + vy*60
+    );
+
+
+    ctx.fillText(
+        "v",
+        px+vx*65,
+        py+vy*65
+    );
+
+
+    /* ============================================
+       LABEL
+    ============================================ */
+
+    ctx.fillStyle =
+    "#c8d7e8";
+
+    ctx.font =
+    "14px Arial";
+
+    ctx.fillText(
+        "0° < θ < 90°  →  Helical motion",
+        18,
+        H-20
+    );
+
+}
+
+
+/* =====================================================
+   ANIMATION LOOP
+===================================================== */
+
+function animationFrame(timestamp){
+
+    if(!running){
+        return;
+    }
+
+
+    if(lastTime === 0){
+
+        lastTime =
+        timestamp;
+
+    }
+
+
+    /*
+       Delta time is essential so animation speed
+       does not depend on display refresh rate.
+    */
+
+    let deltaTime =
+    (
+        timestamp -
+        lastTime
+    ) / 1000;
+
+
+    /*
+       Prevent a huge jump after tab switching.
+    */
+
+    deltaTime =
+    Math.min(
+        deltaTime,
+        0.03
+    );
+
+
+    lastTime =
+    timestamp;
+
+
+    simulationTime +=
+    deltaTime;
+
+
+    updateValues();
+
+    draw();
+
+
+    requestAnimationFrame(
+        animationFrame
+    );
+
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+document
+.getElementById("startButton")
+.addEventListener(
+    "click",
+    function(){
+
+        if(!running){
+
+            running = true;
+
+            lastTime = 0;
+
+            requestAnimationFrame(
+                animationFrame
+            );
+
+        }
+
+        document
+        .getElementById("status")
+        .textContent =
+        "Particle moving — trajectory depends on the selected parameters.";
+
+    }
+);
+
+
+document
+.getElementById("pauseButton")
+.addEventListener(
+    "click",
+    function(){
+
+        running = false;
+
+        lastTime = 0;
+
+        updateValues();
+
+        draw();
+
+    }
+);
+
+
+document
+.getElementById("resetButton")
+.addEventListener(
+    "click",
+    function(){
+
+        running = false;
+
+        lastTime = 0;
+
+        simulationTime = 0;
+
+        updateValues();
+
+        draw();
+
+    }
+);
+
+
+/* =====================================================
+   INITIAL DRAW
+===================================================== */
+
+updateValues();
+
+draw();
+
+</script>
+
+</body>
+</html>
